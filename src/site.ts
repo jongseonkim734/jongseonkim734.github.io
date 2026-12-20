@@ -6,11 +6,11 @@ export const github = 'https://github.com/jongseonkim734';
 
 /**
  * 댓글을 두는 Supabase 프로젝트(supabase/comments.sql). 둘 다 공개돼도 되는 값이다.
- * 비어 있으면 댓글 칸이 나오지 않는다.
+ * url을 비우면 댓글 칸이 나오지 않는다.
  */
 export const comments = {
-  url: import.meta.env.PUBLIC_COMMENTS_URL ?? '',
-  key: import.meta.env.PUBLIC_COMMENTS_KEY ?? '',
+  url: 'https://yrjqwloudknypntdlong.supabase.co',
+  key: 'sb_publishable_hl5hbGG-L6ch9ksxWCvFgA_LDola0BC',
 };
 
 export const langPaths = () => [
