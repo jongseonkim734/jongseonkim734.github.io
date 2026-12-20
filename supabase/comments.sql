@@ -28,6 +28,11 @@ create table private.comment_salt (salt uuid not null);
 insert into private.comment_salt values (gen_random_uuid());
 create table private.comment_hits (who text not null, at timestamptz not null default now());
 
+-- private은 방문자가 아예 못 들어오는 곳이지만 한 겹 더 잠근다(위 함수들은 그대로 된다).
+alter table private.comment_tokens enable row level security;
+alter table private.comment_salt enable row level security;
+alter table private.comment_hits enable row level security;
+
 create function public.list_comments(p_slug text)
 returns table (id bigint, name text, body text, created_at timestamptz)
 language sql stable security definer set search_path = '' as $$
