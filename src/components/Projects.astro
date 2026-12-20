@@ -7,9 +7,11 @@ const { lang } = Astro.props as { lang: Lang };
   {
     projects.map((p) => (
       <li>
-        {p.url ? <a href={p.url}><span class="title">{p.name}</span></a> : <span class="title">{p.name}</span>}
-        <p>{p[lang]}</p>
-        <p class="meta">{p.year}</p>
+        <div class="row">
+          {p.url ? <a class="title" href={p.url}>{p.name}</a> : <span class="title">{p.name}</span>}
+          <p class="meta">{p.year}</p>
+        </div>
+        <p class="about">{p[lang]}</p>
       </li>
     ))
   }

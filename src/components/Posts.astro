@@ -11,15 +11,15 @@ const list = (await posts(lang)).slice(0, limit);
     <ul class="rows">
       {list.map(({ slug, lang: l, entry }) => (
         <li>
-          <a href={href(l, `writing/${slug}/`)} lang={l}>
-            <span class="title">{entry.data.title}</span>
-          </a>
-          {entry.data.summary && <p lang={l}>{entry.data.summary}</p>}
-          <p class="meta">
-            <time datetime={entry.data.date.toISOString().slice(0, 10)}>{formatDate(entry.data.date, lang)}</time>
-            {l !== lang && <span>{t[lang].only}</span>}
-            {isDraft(entry) && <span>{t[lang].draft}</span>}
-          </p>
+          <div class="row">
+            <a class="title" href={href(l, `writing/${slug}/`)} lang={l}>{entry.data.title}</a>
+            <p class="meta">
+              {isDraft(entry) && <span>{t[lang].draft}</span>}
+              {l !== lang && <span>{t[lang].only}</span>}
+              <time datetime={entry.data.date.toISOString().slice(0, 10)}>{formatDate(entry.data.date, lang)}</time>
+            </p>
+          </div>
+          {entry.data.summary && <p class="about" lang={l}>{entry.data.summary}</p>}
         </li>
       ))}
     </ul>
