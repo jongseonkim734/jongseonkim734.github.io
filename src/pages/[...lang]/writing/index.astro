@@ -1,0 +1,12 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Posts from '../../../components/Posts.astro';
+import { langPaths, t } from '../../../site';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props;
+---
+
+<Base lang={lang} title={t[lang].writing} current="writing" other="writing/">
+  <h1>{t[lang].writing}</h1>
+  <Posts lang={lang} />
+</Base>

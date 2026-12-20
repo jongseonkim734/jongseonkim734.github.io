@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import Posts from '../../components/Posts.astro';
+import Projects from '../../components/Projects.astro';
+import { href, langPaths, t } from '../../site';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props;
+const s = t[lang];
+---
+
+<Base lang={lang}>
+  <h1 class="intro"><mark>{s.intro}</mark> {s.intro2}</h1>
+  <section>
+    <h2><a href={href(lang, 'writing/')}>{s.writing}</a></h2>
+    <Posts lang={lang} limit={5} />
+  </section>
+  <section>
+    <h2><a href={href(lang, 'projects/')}>{s.projects}</a></h2>
+    <Projects lang={lang} />
+  </section>
+</Base>

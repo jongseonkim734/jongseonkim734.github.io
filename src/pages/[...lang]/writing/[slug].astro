@@ -1,0 +1,66 @@
+---
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Comments from '../../../components/Comments.astro';
+import { comments, formatDate, href, isDraft, posts, t, type Lang } from '../../../site';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of ['ko', 'en'] as Lang[]) {
+    for (const post of await posts(lang)) {
+      if (post.lang !== lang) continue;
+      const translated = (await posts(lang === 'ko' ? 'en' : 'ko')).some((p) => p.slug === post.slug && p.lang !== lang);
+      paths.push({ params: { lang: lang === 'en' ? 'en' : undefined, slug: post.slug }, props: { lang, post, translated } });
+    }
+  }
+  return paths;
+}
+const { lang, post, translated } = Astro.props;
+const { data } = post.entry;
+const { Content } = await render(post.entry);
+---
+
+<Base
+  lang={lang}
+  title={data.title}
+  description={data.summary}
+  current="writing"
+  other={translated ? `writing/${post.slug}/` : 'writing/'}
+>
+  <article>
+    <h1>{data.title}</h1>
+    <p class="meta">
+      <time datetime={data.date.toISOString().slice(0, 10)}>{formatDate(data.date, lang)}</time>
+      {isDraft(post.entry) && <span>{t[lang].draft}</span>}
+    </p>
+    <div class="prose"><Content /></div>
+  </article>
+  {comments.url && <Comments lang={lang} slug={post.slug} />}
+  <p class="back"><a href={href(lang, 'writing/')}>{t[lang].back}</a></p>
+</Base>
+
+<script>
+  // 주석을 본문 오른쪽 여백, 부른 자리 옆에 놓는다. 좁은 창에서는 글 끝에 그대로 둔다.
+  const prose = document.querySelector<HTMLElement>('.prose');
+  const notes = prose?.querySelector<HTMLElement>('[data-footnotes]');
+  if (prose && notes) {
+    const wide = matchMedia('(min-width: 1180px)');
+    const items = [...notes.querySelectorAll<HTMLElement>('li')];
+    const place = () => {
+      notes.classList.toggle('margin', wide.matches);
+      let free = 0;
+      for (const item of items) {
+        item.style.top = '';
+        if (!wide.matches) continue;
+        const ref = prose.querySelector<HTMLElement>(`a[href="#${CSS.escape(item.id)}"]`) ?? prose.querySelector<HTMLElement>(`a[href="#${item.id}"]`);
+        if (!ref) continue;
+        const top = Math.max(free, ref.getBoundingClientRect().top - prose.getBoundingClientRect().top - 4);
+        item.style.top = `${top}px`;
+        free = top + item.offsetHeight + 16;
+      }
+    };
+    place();
+    document.fonts.ready.then(place);
+    addEventListener('resize', place);
+  }
+</script>

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+.env*
+.claude/
+# 쓰는 중인 글은 GitHub에도 올리지 않는다.
+drafts/

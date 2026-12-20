@@ -1,0 +1,27 @@
+---
+import { formatDate, href, isDraft, posts, t, type Lang } from '../site';
+const { lang, limit } = Astro.props as { lang: Lang; limit?: number };
+const list = (await posts(lang)).slice(0, limit);
+---
+
+{
+  list.length === 0 ? (
+    <p class="muted">{t[lang].empty}</p>
+  ) : (
+    <ul class="rows">
+      {list.map(({ slug, lang: l, entry }) => (
+        <li>
+          <a href={href(l, `writing/${slug}/`)} lang={l}>
+            <span class="title">{entry.data.title}</span>
+          </a>
+          {entry.data.summary && <p lang={l}>{entry.data.summary}</p>}
+          <p class="meta">
+            <time datetime={entry.data.date.toISOString().slice(0, 10)}>{formatDate(entry.data.date, lang)}</time>
+            {l !== lang && <span>{t[lang].only}</span>}
+            {isDraft(entry) && <span>{t[lang].draft}</span>}
+          </p>
+        </li>
+      ))}
+    </ul>
+  )
+}

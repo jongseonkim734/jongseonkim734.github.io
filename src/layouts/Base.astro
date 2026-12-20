@@ -1,0 +1,54 @@
+---
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+import '../style.css';
+import { github, href, name, t, type Lang } from '../site';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  current?: 'writing' | 'projects';
+  /** 다른 언어의 같은 화면. */
+  other?: string;
+}
+const { lang, title, description, current, other = '' } = Astro.props;
+const s = t[lang];
+const otherLang: Lang = lang === 'ko' ? 'en' : 'ko';
+const pageTitle = title ? `${title} | ${name}` : name;
+const desc = description ?? `${s.intro} ${s.intro2}`;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={desc} />
+    <meta property="og:title" content={title ?? name} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:type" content={title ? 'article' : 'website'} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={name} href={href(lang, 'rss.xml')} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{s.skip}</a>
+    <header>
+      <a class="name" href={href(lang)}>{name}</a>
+      <nav aria-label={s.menu}>
+        <a href={href(lang, 'writing/')} aria-current={current === 'writing' ? 'page' : undefined}>{s.writing}</a>
+        <a href={href(lang, 'projects/')} aria-current={current === 'projects' ? 'page' : undefined}>{s.projects}</a>
+      </nav>
+      <a class="lang" href={href(otherLang, other)} hreflang={otherLang} lang={otherLang}>
+        {otherLang === 'ko' ? '한국어' : 'English'}
+      </a>
+    </header>
+    <main id="main"><slot /></main>
+    <footer>
+      <a href={github}>GitHub</a>
+      <a href={href(lang, 'rss.xml')}>RSS</a>
+    </footer>
+  </body>
+</html>

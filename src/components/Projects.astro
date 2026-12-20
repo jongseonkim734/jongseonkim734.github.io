@@ -1,0 +1,16 @@
+---
+import { projects, type Lang } from '../site';
+const { lang } = Astro.props as { lang: Lang };
+---
+
+<ul class="rows">
+  {
+    projects.map((p) => (
+      <li>
+        {p.url ? <a href={p.url}><span class="title">{p.name}</span></a> : <span class="title">{p.name}</span>}
+        <p>{p[lang]}</p>
+        <p class="meta">{p.year}</p>
+      </li>
+    ))
+  }
+</ul>

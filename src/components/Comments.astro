@@ -1,0 +1,122 @@
+---
+import { comments, t, type Lang } from '../site';
+const { lang, slug } = Astro.props as { lang: Lang; slug: string };
+const s = t[lang];
+---
+
+<section class="comments" data-url={comments.url} data-key={comments.key} data-slug={slug} data-text={JSON.stringify(s)}>
+  <h2>{s.comments}</h2>
+  <p class="muted state" role="status">{s.commentsLoading}</p>
+  <ul class="rows"></ul>
+  <form>
+    <label>{s.commentName}<input name="name" required maxlength="30" autocomplete="nickname" /></label>
+    <label>{s.commentBody}<textarea name="body" required maxlength="2000" rows="4"></textarea></label>
+    <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+    <p class="meta">{s.commentNote}</p>
+    <button>{s.commentSend}</button>
+    <p class="result" role="status"></p>
+  </form>
+</section>
+
+<script>
+  type Comment = { id: number; name: string; body: string; created_at: string };
+  const root = document.querySelector<HTMLElement>('.comments');
+  if (root) {
+    const { url, key, slug } = root.dataset as Record<string, string>;
+    const s = JSON.parse(root.dataset.text!);
+    const state = root.querySelector<HTMLElement>('.state')!;
+    const list = root.querySelector('ul')!;
+    const form = root.querySelector('form')!;
+    const button = form.querySelector('button')!;
+    const result = form.querySelector<HTMLElement>('.result')!;
+    const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+
+    const store = {
+      get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } },
+      set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} },
+      drop: (k: string) => { try { localStorage.removeItem(k); } catch {} },
+    };
+    const call = async (fn: string, body: object) => {
+      const res = await fetch(`${url}/rest/v1/rpc/${fn}`, {
+        method: 'POST',
+        headers: { apikey: key, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.message ?? res.statusText);
+      return data;
+    };
+    const date = new Intl.DateTimeFormat(document.documentElement.lang === 'ko' ? 'ko-KR' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+    const showEmpty = () => {
+      state.textContent = s.noComments;
+      state.hidden = list.children.length > 0;
+    };
+
+    // 남이 쓴 글이라 늘 글자로만 넣는다(textContent).
+    const add = (c: Comment) => {
+      const li = document.createElement('li');
+      const name = document.createElement('span');
+      name.className = 'title';
+      name.textContent = c.name;
+      const body = document.createElement('p');
+      body.className = 'body';
+      body.textContent = c.body;
+      const meta = document.createElement('p');
+      meta.className = 'meta';
+      const time = document.createElement('time');
+      time.dateTime = c.created_at;
+      time.textContent = date.format(new Date(c.created_at));
+      meta.append(time);
+      const token = store.get(`comment-${c.id}`);
+      if (token) {
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'plain';
+        del.textContent = s.commentDelete;
+        del.onclick = async () => {
+          if (!confirm(s.commentDeleteAsk)) return;
+          del.disabled = true;
+          try {
+            if (!(await call('delete_comment', { p_id: c.id, p_token: token }))) throw new Error('not_deleted');
+            store.drop(`comment-${c.id}`);
+            li.remove();
+            showEmpty();
+          } catch {
+            del.disabled = false;
+            result.textContent = s.commentDeleteError;
+          }
+        };
+        meta.append(del);
+      }
+      li.append(name, body, meta);
+      list.append(li);
+    };
+
+    call('list_comments', { p_slug: slug })
+      .then((all: Comment[]) => { all.forEach(add); showEmpty(); })
+      .catch(() => { state.textContent = s.commentsFailed; });
+
+    field('name').value = store.get('comment-name') ?? '';
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      const name = field('name').value.trim();
+      const body = field('body').value.trim();
+      if (!name || !body || field('website').value) return;
+      button.disabled = true;
+      button.textContent = s.commentSending;
+      result.textContent = '';
+      try {
+        const saved = await call('add_comment', { p_slug: slug, p_name: name, p_body: body });
+        store.set('comment-name', name);
+        store.set(`comment-${saved.id}`, saved.token);
+        field('body').value = '';
+        if (saved.held) result.textContent = s.commentHeld;
+        else { add({ id: saved.id, name, body, created_at: saved.created_at }); showEmpty(); }
+      } catch (error) {
+        result.textContent = (error as Error).message === 'too_many' ? s.commentTooMany : s.commentError;
+      }
+      button.disabled = false;
+      button.textContent = s.commentSend;
+    };
+  }
+</script>

@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import { t } from '../site';
+---
+
+<Base lang="ko" title="404">
+  <h1>{t.ko.missing}</h1>
+  <p lang="en" class="muted">{t.en.missing}</p>
+  <p class="back"><a href="/">{t.ko.home}</a></p>
+</Base>
